@@ -3,20 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<title>Infiny IA · Console</title>
+<title>Infiny · Assistant boutique</title>
 <link rel="stylesheet" href="/admin/admin.css">
 <script src="/admin/admin.js" defer></script>
 </head>
 <body>
-<div class="backdrop" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span></div>
 <header class="topbar">
   <div class="brand">
     <span class="logo" aria-hidden="true"><span></span></span>
-    <div><strong>Infiny&nbsp;IA</strong><small>Console de l’assistant</small></div>
+    <div><strong>Infiny</strong><small>Assistant boutique</small></div>
   </div>
   <div class="topbar-right">
-    <span class="pulse" id="online-pill" hidden><i aria-hidden="true"></i>Agent connecté</span>
+    <span class="pulse" id="online-pill" hidden><i aria-hidden="true"></i>Connecté</span>
     <button id="logout" type="button" class="ghost" hidden>Déconnecter</button>
   </div>
 </header>
@@ -24,8 +22,8 @@
 <main>
 <section id="login" class="card glass login">
   <div class="login-mark" aria-hidden="true"><span></span></div>
-  <p class="eyebrow">Accès boutique</p>
-  <h1>Connectez votre assistant</h1>
+  <p class="eyebrow">Bienvenue 👋</p>
+  <h1>Connectez votre boutique</h1>
   <p>Saisissez l’identifiant et la clé API de la boutique, définis dans <code>shops.local.json</code> sur le serveur.</p>
   <form id="connect" method="post" autocomplete="off">
     <label>Identifiant de la boutique <input name="shop" required pattern="[A-Za-z0-9_-]{1,100}" value="demo" spellcheck="false"></label>
@@ -38,7 +36,7 @@
 <div id="workspace" hidden>
 <section class="overview">
   <div class="overview-id">
-    <span class="avatar" aria-hidden="true">IA</span>
+    <span class="avatar" aria-hidden="true">✦</span>
     <div><p class="eyebrow">Boutique active</p><h1 id="shop-name"></h1><p id="channel"></p></div>
   </div>
   <div class="actions shop-switch"><label for="shops" class="sr-only">Boutique</label><select id="shops"></select><button id="add-shop" type="button" class="ghost">+ Autre boutique</button></div>
@@ -63,7 +61,7 @@
         <p class="status" id="agent-status" role="status"></p>
       </form>
       <form id="model" class="subsection">
-        <h3>Cerveau de l’agent</h3>
+        <h3>Modèle utilisé</h3>
         <label>Modèle Ollama <select name="model" disabled><option value="">Modèle par défaut</option></select></label>
         <p class="hint">Un modèle plus petit répond plus vite. Un modèle plus grand comprend mieux le malgache.</p>
         <div class="actions"><button id="save-model" class="primary" disabled>Assigner le modèle</button><button id="reload-models" type="button" class="ghost">↻ Actualiser</button></div>
@@ -178,7 +176,7 @@
 
   <section class="card glass test">
     <div class="section-head">
-      <div class="test-title"><span class="avatar small" aria-hidden="true">IA</span><div><h2>Tester l’agent</h2><p class="hint">Simulez un client, en français ou en malgache.</p></div></div>
+      <div class="test-title"><span class="avatar small" aria-hidden="true">💬</span><div><h2>Tester l’agent</h2><p class="hint">Simulez un client, en français ou en malgache.</p></div></div>
       <button id="new-chat" type="button" class="ghost">Nouvelle conversation</button>
     </div>
     <div class="chat" id="chat-log" role="log" aria-label="Messages du test"></div>
