@@ -30,9 +30,10 @@ async function request(shop, key, action, method = "GET", payload) {
 function renderChat() {
     const log = byId("chat-log");
     log.replaceChildren();
-    for (const { label, content, customer, question } of active.chat.messages) {
+    for (const { label, content, customer, question, kind } of active.chat.messages) {
         const message = document.createElement("p");
         if (customer) message.className = "customer";
+        else if (kind) message.className = kind;
         const title = document.createElement("strong");
         title.textContent = label;
         message.append(title, document.createTextNode(content));
@@ -41,6 +42,7 @@ function renderChat() {
     }
     if (!log.childElementCount) {
         const empty = document.createElement("p");
+        empty.className = "empty";
         empty.textContent = "Écrivez un message comme le ferait un client.";
         log.append(empty);
     }
@@ -140,6 +142,7 @@ async function openShop(shop) {
         byId("login").hidden = true;
         byId("workspace").hidden = false;
         byId("logout").hidden = false;
+        byId("online-pill").hidden = false;
         tell("connect");
         loadModels(shop, current.key, version);
     } catch (error) {
@@ -615,10 +618,10 @@ byId("chat").addEventListener("submit", event => {
                 question: message,
             });
             if (result.needs_human) chat.messages.push({
-                label: "Statut", content: "Conversation en pause. L’agent a demandé l’intervention de l’équipe.",
+                label: "Statut", kind: "notice", content: "Conversation en pause. L’agent a demandé l’intervention de l’équipe.",
             });
         } catch (error) {
-            chat.messages.push({ label: "Erreur", content: error.message });
+            chat.messages.push({ label: "Erreur", kind: "error", content: error.message });
         }
         if (active.chat === chat && isCurrent()) {
             renderChat();
@@ -626,3 +629,22 @@ byId("chat").addEventListener("submit", event => {
         }
     });
 });
+
+fields("chat").message.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        const send = byId("chat").querySelector("button.send");
+        if (!send.disabled) byId("chat").requestSubmit(send);
+    }
+});
+
+for (const tab of document.querySelectorAll(".tabs [data-tab]")) {
+    tab.addEventListener("click", () => {
+        for (const other of document.querySelectorAll(".tabs [data-tab]")) {
+            other.setAttribute("aria-selected", String(other === tab));
+        }
+        for (const panel of document.querySelectorAll("[data-panel]")) {
+            panel.hidden = panel.dataset.panel !== tab.dataset.tab;
+        }
+    });
+}
