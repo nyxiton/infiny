@@ -1,0 +1,196 @@
+{
+  "entries": [
+    {
+      "question": "Je ne connais pas le nom de l’article que je cherche. Comment le retrouver ?",
+      "answer": "Décrivez son usage, sa matière, sa couleur ou sa taille. Si vous l’avez aperçu dans une publication, indiquez le nom, la référence ou le lien de la publication."
+    },
+    {
+      "question": "Quelle est la différence entre deux articles qui se ressemblent ?",
+      "answer": "Indiquez les deux noms ou références. La comparaison s’appuie sur les caractéristiques renseignées pour chaque article. Une caractéristique absente reste à confirmer."
+    },
+    {
+      "question": "Pouvez-vous me proposer un produit adapté à mon budget ?",
+      "answer": "Indiquez le type de produit recherché et le montant maximal en ariary. Précisez si vous souhaitez uniquement des produits disponibles."
+    },
+    {
+      "question": "Comment connaître le prix exact d’un produit ?",
+      "answer": "Donnez le nom ou la référence exacte du produit, ainsi que la variante si elle change le prix. Le prix communiqué doit correspondre au catalogue ou à la donnée en direct."
+    },
+    {
+      "question": "Est-ce que le prix affiché inclut les frais de livraison ?",
+      "answer": "Le prix de l’article et les frais de livraison sont à distinguer. Pour vérifier le montant total, indiquez l’article et la commune ou le quartier de livraison. Des frais non renseignés restent à confirmer par l’équipe."
+    },
+    {
+      "question": "Est-ce qu’il reste assez de pièces pour ma commande ?",
+      "answer": "Indiquez la référence ou le nom et la quantité souhaitée. Un stock à zéro indique une rupture. Si le stock est inconnu, la quantité disponible reste à confirmer."
+    },
+    {
+      "question": "Quand cet article sera-t-il de nouveau disponible ?",
+      "answer": "Indiquez le nom ou la référence. Une date de réapprovisionnement se confirme auprès de l’équipe si aucune date n’est renseignée."
+    },
+    {
+      "question": "Avez-vous le même article dans une autre couleur ou une autre taille ?",
+      "answer": "Indiquez l’article et la couleur ou la taille souhaitée. Une variante doit figurer dans les données de la boutique pour que sa disponibilité puisse être confirmée."
+    },
+    {
+      "question": "Quelles informations faut-il pour préparer ma commande ?",
+      "answer": "Indiquez le nom ou la référence de chaque produit, sa variante, la quantité et le mode de réception souhaité. Le prix, la disponibilité et la confirmation dépendent des produits choisis et des conditions de la boutique."
+    },
+    {
+      "question": "Ce message confirme-t-il que ma commande a été passée ?",
+      "answer": "Une réponse à une question sur un produit ne confirme pas une commande. Pour vérifier une commande existante, communiquez sa référence afin qu’un responsable puisse la retrouver."
+    },
+    {
+      "question": "Puis-je réserver un article ou le mettre de côté ?",
+      "answer": "Indiquez l’article, la quantité et la date souhaitée. Un responsable doit confirmer si la réservation est possible et pour quelle durée."
+    },
+    {
+      "question": "Livrez-vous dans mon quartier ou dans ma ville ?",
+      "answer": "Indiquez votre ville ou commune et votre quartier. La zone desservie et les frais sont à confirmer selon les conditions de la boutique."
+    },
+    {
+      "question": "Est-ce que mon colis peut arriver demain ?",
+      "answer": "Indiquez la destination et la date souhaitée. Sans délai confirmé dans les informations de la boutique, l’équipe doit vérifier si la livraison est possible à cette date."
+    },
+    {
+      "question": "Où en est ma commande ou ma livraison ?",
+      "answer": "Indiquez la référence de votre commande. Un responsable pourra vérifier son statut. Évitez de publier votre adresse complète ou des informations de paiement dans un espace public."
+    },
+    {
+      "question": "Comment modifier ou annuler une commande déjà passée ?",
+      "answer": "Indiquez la référence de commande et le changement demandé. Un responsable vérifiera si une modification ou une annulation est encore possible."
+    },
+    {
+      "question": "Quels moyens de paiement puis-je utiliser ?",
+      "answer": "Les moyens de paiement disponibles dépendent de la boutique. Pour utiliser un moyen précis, indiquez lequel afin de vérifier s’il est accepté."
+    },
+    {
+      "question": "J’ai payé par Mobile Money. Mon paiement est-il reçu ?",
+      "answer": "Un responsable doit vérifier le paiement. Indiquez votre référence de commande et le moyen de paiement utilisé. Gardez votre code PIN et vos codes de validation confidentiels."
+    },
+    {
+      "question": "Puis-je demander une facture ou un reçu ?",
+      "answer": "Indiquez votre référence de commande et précisez si vous souhaitez une facture ou un reçu. Si la démarche n’est pas précisée par la boutique, l’équipe pourra vous indiquer comment l’obtenir."
+    },
+    {
+      "question": "L’article reçu est abîmé ou différent de celui que j’ai commandé. Que faire ?",
+      "answer": "Indiquez la référence de commande et décrivez le problème. Conservez l’emballage et, si possible, des photos. Un responsable examinera votre demande."
+    },
+    {
+      "question": "Puis-je retourner, échanger ou faire rembourser un article ?",
+      "answer": "Indiquez la référence de commande, l’article et le motif. Les conditions et délais dépendent des règles de la boutique. Un responsable vérifie chaque demande avant de confirmer la suite."
+    },
+    {
+      "question": "Puis-je parler à une personne de la boutique ?",
+      "answer": "La conversation peut être transmise à un responsable. Indiquez brièvement le sujet pour aider l’équipe à reprendre votre demande."
+    },
+    {
+      "question": "Où se trouve la boutique et quels sont ses horaires ?",
+      "answer": "L’adresse et les horaires doivent correspondre aux informations déclarées par la boutique. Précisez si vous cherchez le magasin ou un point de retrait."
+    },
+    {
+      "question": "Y a-t-il une réduction, une promotion ou un prix de gros ?",
+      "answer": "Indiquez l’article et la quantité envisagée. Une promotion ou un tarif de gros se confirme à partir d’une offre active ou auprès de l’équipe."
+    },
+    {
+      "question": "Quelqu’un me demande mon code secret pour valider mon achat. Dois-je le communiquer ?",
+      "answer": "Gardez confidentiels vos codes PIN, mots de passe et codes de validation, même dans Messenger. Demandez à un responsable de vérifier la procédure de paiement en cas de doute."
+    },
+    {
+      "question": "J’ai commandé deux fois par erreur. Que faire ?",
+      "answer": "Indiquez les deux références de commande si vous les avez. Un responsable vérifiera laquelle peut être annulée. Avant de payer de nouveau, attendez que l’équipe ait vérifié les deux commandes."
+    },
+    {
+      "question": "L’argent a été débité deux fois. Pouvez-vous vérifier ?",
+      "answer": "Indiquez la référence de commande et signalez les deux débits. Un responsable vérifiera les transactions. Gardez votre PIN, vos codes de validation et vos identifiants de paiement confidentiels."
+    },
+    {
+      "question": "Ma commande affiche un paiement en attente. Dois-je payer de nouveau ?",
+      "answer": "Si votre compte a déjà été débité, attendez la vérification de l’équipe avant de refaire le paiement. Communiquez la référence de la commande à un responsable."
+    },
+    {
+      "question": "Mon paiement est refusé au moment de commander. Que faire ?",
+      "answer": "Si aucun débit n’apparaît, vérifiez le montant et la méthode de paiement. Si le problème persiste ou si le montant a été débité, communiquez la référence à un responsable."
+    },
+    {
+      "question": "Je n’ai pas reçu la confirmation de commande par e-mail.",
+      "answer": "Vérifiez les courriers indésirables et l’adresse utilisée lors de l’achat. Si vous avez une référence ou une preuve de paiement, un responsable peut vérifier si la commande existe."
+    },
+    {
+      "question": "J’ai reçu un lien de paiement par message. Comment vérifier qu’il est fiable ?",
+      "answer": "Vérifiez la demande auprès de la boutique par son canal officiel avant de payer. Ne saisissez aucun code de validation sur un lien douteux et ne communiquez jamais votre PIN."
+    },
+    {
+      "question": "Où trouver le lien ou le numéro de suivi de mon colis ?",
+      "answer": "Consultez le message d’expédition ou la page de commande si la boutique y a publié le suivi. Si vous ne le trouvez pas, indiquez votre référence de commande à l’équipe."
+    },
+    {
+      "question": "Le suivi indique livré, mais je n’ai rien reçu.",
+      "answer": "Vérifiez si le colis a été remis à un proche, à l’accueil ou à un point relais. Si vous ne le retrouvez pas, donnez la référence de la commande et le numéro de suivi à un responsable pour vérification."
+    },
+    {
+      "question": "Je me suis trompé d’adresse de livraison. Puis-je la changer ?",
+      "answer": "Communiquez la référence de la commande à un responsable dès que possible. La modification dépend de l’état de l’expédition. Attendez les instructions de l’équipe avant de partager votre adresse complète."
+    },
+    {
+      "question": "Le livreur est passé quand j’étais absent. Que faire ?",
+      "answer": "Consultez l’avis de passage ou le suivi, s’il est disponible. Un responsable peut vérifier si le livreur prévoit un nouveau passage ou si le colis est disponible en retrait."
+    },
+    {
+      "question": "Puis-je choisir un autre point relais après la commande ?",
+      "answer": "Communiquez la référence de la commande et le point relais souhaité. Un responsable doit confirmer si le changement est encore possible."
+    },
+    {
+      "question": "Est-ce que quelqu’un peut retirer mon colis à ma place ?",
+      "answer": "Demandez à l’équipe de confirmer la procédure du point de retrait avant d’envoyer quelqu’un. Évitez de partager le code personnel du colis publiquement."
+    },
+    {
+      "question": "J’ai perdu mon code de retrait. Comment le récupérer ?",
+      "answer": "Communiquez la référence de la commande à un responsable. L’équipe vérifiera votre demande avant de vous indiquer comment récupérer l’accès au retrait."
+    },
+    {
+      "question": "Une partie de ma commande manque dans le colis.",
+      "answer": "Indiquez la référence de commande et les articles manquants. Un responsable vérifiera si la commande a été expédiée en plusieurs colis ou s’il faut traiter le manque."
+    },
+    {
+      "question": "J’ai reçu un article en trop. Que dois-je faire ?",
+      "answer": "Gardez l’article et communiquez la référence de commande à un responsable. L’équipe vous indiquera la marche à suivre."
+    },
+    {
+      "question": "Le suivi de mon colis n’a pas bougé depuis plusieurs jours.",
+      "answer": "Vérifiez la dernière mise à jour de suivi et communiquez la référence de commande à l’équipe. Un responsable pourra vérifier la situation avec le transporteur."
+    },
+    {
+      "question": "J’ai retourné un article. Avez-vous reçu mon retour ?",
+      "answer": "Communiquez la référence de la commande et, si vous en avez un, le numéro de suivi du retour. Un responsable vérifiera la réception de l’article."
+    },
+    {
+      "question": "Pourquoi ai-je reçu seulement une partie du remboursement ?",
+      "answer": "Indiquez la référence de la commande et les articles concernés. Un responsable vérifiera le montant et la transaction avant de confirmer le calcul."
+    },
+    {
+      "question": "Mon code promo ne fonctionne pas.",
+      "answer": "Vérifiez l’orthographe du code et les conditions de l’offre si elles sont affichées. Si le problème persiste, indiquez le code et le produit concerné à un responsable sans transmettre d’informations de paiement."
+    },
+    {
+      "question": "Je ne retrouve plus ma commande dans mon compte.",
+      "answer": "Vérifiez que vous êtes connecté avec le compte utilisé lors de l’achat. Si la commande reste introuvable, communiquez sa référence à l’équipe."
+    },
+    {
+      "question": "J’ai oublié le mot de passe de mon compte client.",
+      "answer": "Utilisez le lien de réinitialisation sur la page officielle de connexion, s’il est disponible. L’équipe peut vous guider si vous ne le trouvez pas. Gardez votre mot de passe et vos codes de validation confidentiels."
+    },
+    {
+      "question": "Mon panier se vide ou le site bloque à la validation. Que faire ?",
+      "answer": "Indiquez à quelle étape cela bloque et les articles concernés. Si un paiement a déjà été tenté, vérifiez l’absence de débit avant de recommencer ou demandez une vérification."
+    },
+    {
+      "question": "Peut-on commander des produits pour un événement avec une date limite ?",
+      "answer": "Indiquez les produits, les quantités et la date à respecter. Un responsable doit confirmer la disponibilité et la possibilité de tenir le délai."
+    },
+    {
+      "question": "Le produit d’une ancienne publication est-il encore vendu au même prix ?",
+      "answer": "Donnez le lien ou la référence de la publication. Vérifiez le prix actuel et le stock dans le catalogue de la boutique. Si le produit est introuvable, l’équipe pourra confirmer sa disponibilité."
+    }
+  ]
+}

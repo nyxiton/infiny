@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administration IA · Boutiques</title>
+<link rel="stylesheet" href="/admin/admin.css">
+<script src="/admin/admin.js" defer></script>
+</head>
+<body>
+<header><div><strong>Assistant boutique</strong><span>Administration locale</span></div><button id="logout" type="button" hidden>Déconnecter</button></header>
+<main>
+<details class="card" id="platform-panel">
+  <summary>Réglages de la plateforme</summary>
+  <form id="platform-login" method="post" autocomplete="off">
+    <label>Clé administrateur de la plateforme <input name="key" type="password" required autocomplete="off"></label>
+    <button>Ouvrir les réglages</button>
+  </form>
+  <form id="platform" method="post" autocomplete="off" hidden>
+    <p>Le webhook Meta doit pointer vers le chemin <code>/webhooks/messenger</code> sur votre adresse HTTPS publique.</p>
+    <h2>Application Meta</h2>
+    <div class="product-grid">
+      <label>Identifiant de l’application <input name="app_id" inputmode="numeric"></label>
+      <label>Version Graph <input name="graph_version" placeholder="v27.0"></label>
+      <label>Secret de l’application <input name="app_secret" type="password" autocomplete="off"></label>
+      <label>Jeton de vérification <input name="verify_token" type="password" autocomplete="off"></label>
+    </div>
+    <h2>Relais e-mail SMTP avec STARTTLS</h2>
+    <div class="product-grid">
+      <label>Serveur SMTP <input name="smtp_host"></label>
+      <label>Port SMTP <input name="smtp_port" type="number" value="587" min="1" max="65535"></label>
+      <label>Adresse d’envoi <input name="smtp_from" type="email"></label>
+      <label>Identifiant SMTP <input name="smtp_username"></label>
+      <label>Mot de passe SMTP <input name="smtp_password" type="password" autocomplete="off"></label>
+    </div>
+    <p>Laissez les champs secrets vides pour conserver les valeurs enregistrées.</p>
+    <button class="primary">Enregistrer les réglages de la plateforme</button>
+  </form>
+  <p class="status" id="platform-status" role="status"></p>
+</details>
+<section id="login" class="card">
+  <h1>Connecter une boutique</h1>
+  <p>Saisissez l’identifiant et la clé API de la boutique. Pour commencer, utilisez <code>demo</code> et sa clé dans <code>shops.local.json</code>.</p>
+  <form id="connect" method="post" autocomplete="off">
+    <label>Identifiant <input name="shop" required pattern="[A-Za-z0-9_-]{1,100}" value="demo"></label>
+    <label>Clé API <input name="key" required type="password" autocomplete="off"></label>
+    <div class="actions"><button class="primary">Connecter</button><button type="button" id="cancel-connect" hidden>Annuler</button></div>
+    <p class="status" id="connect-status" role="status"></p>
+  </form>
+</section>
+<div id="workspace" hidden>
+<section class="overview">
+  <div><h1 id="shop-name"></h1><p id="channel"></p></div>
+  <div class="actions"><label for="shops">Boutique</label><select id="shops"></select><button id="add-shop" type="button">Connecter une autre boutique</button></div>
+</section>
+<div class="columns">
+  <div class="settings">
+    <section class="card">
+      <h2>Agent et modèle</h2>
+      <form id="agent">
+        <label>Nom de l’agent <input name="name" maxlength="80" required placeholder="Soa"></label>
+        <label>Consignes <textarea name="instructions" rows="3" maxlength="1200" placeholder="Vouvoie les clients et réponds brièvement."></textarea></label>
+        <div class="actions"><button class="primary">Enregistrer l’agent</button><button type="button" id="reset-agent">Utiliser l’agent par défaut</button></div>
+        <p class="status" id="agent-status" role="status"></p>
+      </form>
+      <form id="model">
+        <label>Modèle Ollama <select name="model" disabled><option value="">Modèle par défaut</option></select></label>
+        <div class="actions"><button id="save-model" disabled>Assigner le modèle</button><button id="reload-models" type="button">Actualiser la liste</button></div>
+        <p class="status" id="model-status" role="status"></p>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Transfert au responsable</h2>
+      <p>Ces sujets sont toujours transmis pour toutes les boutiques.</p>
+      <ul id="default-handoff-topics"></ul>
+      <form id="handoff-topics">
+        <label>Sujets supplémentaires de cette boutique
+          <textarea name="topics" rows="4" placeholder="facture entreprise&#10;garantie"></textarea>
+        </label>
+        <p>Une expression par ligne. Ajoutez les formulations utilisées par vos clients en français et en malgache.</p>
+        <button class="primary">Enregistrer les sujets</button>
+        <p class="status" id="handoff-topics-status" role="status"></p>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Messenger</h2>
+      <p id="messenger-page"></p>
+      <p id="messenger-help"></p>
+      <p id="messenger-alerts"></p>
+      <p id="messenger-admin-channel"></p>
+      <form id="messenger" method="post" autocomplete="off" hidden>
+        <label>Identifiant de la Page Facebook <input name="page_id" required pattern="[0-9]{1,30}" inputmode="numeric"></label>
+        <label>Jeton d’accès de la Page <input name="page_token" type="password" required maxlength="2048" autocomplete="off"></label>
+        <button class="primary">Vérifier et lier la Page</button>
+      </form>
+      <button type="button" id="disconnect-page" hidden>Délier de l’IA</button>
+      <p class="status" id="messenger-status" role="status"></p>
+      <details>
+        <summary>Destinataires des alertes</summary>
+        <form id="alert-settings">
+          <label>Adresses e-mail, une par ligne <textarea name="emails" rows="2"></textarea></label>
+          <label>Identifiants Messenger (PSID), un par ligne <textarea name="messenger_admins" rows="2"></textarea></label>
+          <button>Enregistrer les destinataires</button>
+          <p class="status" id="alert-settings-status" role="status"></p>
+        </form>
+      </details>
+      <details>
+        <summary>Conversations à reprendre</summary>
+        <p>Répondez au client dans la boîte de réception Meta avant de réactiver l’agent.</p>
+        <button id="refresh-handoffs" type="button">Actualiser</button>
+        <ul id="handoff-list"></ul>
+        <p class="status" id="handoffs-status" role="status"></p>
+      </details>
+    </section>
+    <section class="card">
+      <h2>Entraîner mon IA</h2>
+      <p>Ajoutez des questions et des réponses réutilisables en français ou en malgache. Elles rejoindront la FAQ de cette boutique.</p>
+      <form id="training">
+        <div id="training-rows"></div>
+        <div class="actions">
+          <button id="add-training-row" type="button">Ajouter une question</button>
+          <button class="primary">Enregistrer les questions</button>
+        </div>
+        <p class="status" id="training-status" role="status"></p>
+      </form>
+      <template id="training-row-template">
+        <fieldset class="training-row">
+          <legend></legend>
+          <label>Question <input name="question" required maxlength="200"></label>
+          <label>Réponse <textarea name="answer" rows="2" maxlength="500" required></textarea></label>
+          <button type="button">Retirer cette question</button>
+        </fieldset>
+      </template>
+    </section>
+    <section class="card">
+      <h2>Catalogue et FAQ</h2>
+      <p>Les données enregistrées sont utilisées dès la prochaine réponse.</p>
+      <p id="counts"></p>
+      <details>
+        <summary>Ajouter ou modifier un produit</summary>
+        <form id="product">
+          <div class="product-grid">
+            <label>Référence <input name="sku" required maxlength="80"></label>
+            <label>Nom <input name="productName" required maxlength="140"></label>
+            <label>Prix <input name="price" type="number" min="0" step="any" max="1000000000000"></label>
+            <label>Devise <input name="currency" value="MGA" required pattern="[A-Z]{3}" maxlength="3"></label>
+            <label>Stock <input name="stock" type="number" min="0" step="1" max="1000000000"></label>
+          </div>
+          <label>Description <textarea name="description" rows="2" maxlength="300"></textarea></label>
+          <button>Ajouter au catalogue</button>
+        </form>
+      </details>
+      <details>
+        <summary>Ajouter une réponse rapide Messenger</summary>
+        <form id="quick-reply">
+          <label>Question de référence <input name="question" required maxlength="200"></label>
+          <label>Déclencheurs, un par ligne <textarea name="triggers" rows="3" required placeholder="livraison&#10;frais de livraison"></textarea></label>
+          <label>Langue de réponse <select name="language"><option value="fr">Français</option><option value="mg">Malagasy</option></select></label>
+          <label>Réponse <textarea name="answer" rows="3" required maxlength="500"></textarea></label>
+          <button>Ajouter au brouillon</button>
+        </form>
+      </details>
+      <form id="knowledge">
+        <label>Charger un fichier JSON <input id="file" type="file" accept=".json,application/json"></label>
+        <label>Contenu du catalogue et de la FAQ <textarea id="catalogue" rows="8" required spellcheck="false"></textarea></label>
+        <p>L’enregistrement remplace le catalogue et la FAQ de cette boutique.</p>
+        <button class="primary">Enregistrer les données</button>
+        <p class="status" id="knowledge-status" role="status"></p>
+      </form>
+    </section>
+  </div>
+  <section class="card test">
+    <div class="section-head"><h2>Tester l’agent</h2><button id="new-chat" type="button">Nouvelle conversation</button></div>
+    <div class="chat" id="chat-log" role="log" aria-label="Messages du test"></div>
+    <div class="actions suggestions">
+      <button type="button" id="sample-fr">Exemple en français</button>
+      <button type="button" id="sample-mg">Ohatra amin’ny teny malagasy</button>
+    </div>
+    <form id="chat">
+      <label>Message client <textarea name="message" rows="2" maxlength="1200" required placeholder="Bonjour, quels produits avez-vous en stock ?"></textarea></label>
+      <button class="primary">Envoyer</button>
+      <p class="status" id="chat-status" role="status"></p>
+    </form>
+  </section>
+</div>
+</div>
+<dialog id="correction-dialog" aria-labelledby="correction-title">
+  <form id="correction">
+    <h2 id="correction-title">Corriger et mémoriser</h2>
+    <p id="correction-context" hidden></p>
+    <p>Enregistrez une question et une réponse qui pourront servir à d’autres clients. Retirez les informations personnelles.</p>
+    <label>Question à mémoriser <input name="question" maxlength="200" required></label>
+    <label>Réponse corrigée <textarea name="answer" rows="5" maxlength="500" required></textarea></label>
+    <div class="actions"><button class="primary">Mémoriser dans la FAQ</button><button id="cancel-correction" type="button">Annuler</button></div>
+    <p class="status" id="correction-status" role="status"></p>
+  </form>
+</dialog>
+</main>
+</body>
+</html>

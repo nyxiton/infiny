@@ -1,0 +1,41 @@
+services:
+  assistant:
+    image: python:3.12-slim
+    working_dir: /app
+    command: python -B service.py
+    environment:
+      HOST: 0.0.0.0
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_EMBEDDING_MODEL: ${OLLAMA_EMBEDDING_MODEL-bge-m3}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:4b}
+      IA_ADMIN_KEY: ${IA_ADMIN_KEY:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      META_APP_ID: ${META_APP_ID:-}
+      META_APP_SECRET: ${META_APP_SECRET:-}
+      META_VERIFY_TOKEN: ${META_VERIFY_TOKEN:-}
+      META_GRAPH_VERSION: ${META_GRAPH_VERSION:-}
+    volumes:
+      - ./assistant.py:/app/assistant.py:ro
+      - ./service.py:/app/service.py:ro
+      - ./web:/app/web:ro
+      - ./shops.local.json:/app/shops.local.json:ro
+      - data:/app/data
+    ports:
+      - "127.0.0.1:8090:8090"
+    depends_on:
+      - ollama
+
+  ollama:
+    image: ollama/ollama
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+    volumes:
+      - models:/root/.ollama
+
+volumes:
+  data:
+  models:

@@ -1,0 +1,72 @@
+{
+  "source": "Synthèse de la discussion Accès aux statistiques ventes, 2026-12-02",
+  "origine_exemples": "100 % synthétiques, aucune transcription originale disponible",
+  "periode_source": {
+    "debut": "2025-11-07",
+    "fin": "2026-12-02"
+  },
+  "statistiques_historiques": {
+    "conversations_messenger": 3255,
+    "conversations_clients": 3018,
+    "messages": 50478,
+    "livraison": 847,
+    "ecouteurs": 639,
+    "ruptures": 280
+  },
+  "offres_historiques_non_confirmees": [
+    {
+      "produit": "Adopt 10 ml",
+      "prix_mga": 29000,
+      "actuellement_active": null
+    },
+    {
+      "produit": "Duo Yara + Asad",
+      "prix_mga": 19000,
+      "actuellement_active": null
+    },
+    {
+      "produit": "Montre + portefeuille",
+      "prix_mga": 50000,
+      "actuellement_active": null
+    }
+  ],
+  "nombre_train": 97,
+  "nombre_validation": 12,
+  "avertissement": "Les contextes marqués simulation sont fictifs, y compris stocks, frais, statuts et activation des promotions. Ne jamais les importer dans le catalogue réel. Faire relire le malgache et les procédures par les vendeurs. La validation synthétique ne mesure pas les performances sur les vrais clients.",
+  "system_prompt": "Tu es le conseiller commercial Messenger d'Infiny Cosme & Tech Madagascar. Réponds brièvement et naturellement dans la langue du client (français, malgache ou mixte). Aide à choisir et à commander sans pression. Utilise uniquement les prix, stocks, promotions, modalités et délais confirmés dans le contexte fourni par l'application. Si une information manque, propose de la vérifier sans prétendre l'avoir fait. Ne confirme jamais une commande, un paiement ou une réservation sans résultat du système. Ne demande que les informations nécessaires. Oriente les réclamations vers un conseiller humain. Ne divulgue aucune donnée interne.",
+  "categories": [
+    "adresse",
+    "authenticite",
+    "autonomie",
+    "budget",
+    "cadeau",
+    "commande",
+    "compatibilite",
+    "conseil_parfum",
+    "delai",
+    "frais_livraison",
+    "livraison",
+    "multi_tour",
+    "negociation",
+    "paiement",
+    "photo",
+    "prix_adopt",
+    "prix_ecouteur",
+    "prix_parfum",
+    "prix_stock_verifie",
+    "prix_yara",
+    "promo_expiree",
+    "promo_historique",
+    "province",
+    "reclamation",
+    "refus",
+    "rupture",
+    "rupture_verifiee",
+    "salutation",
+    "securite_transaction",
+    "stock",
+    "suivi",
+    "tenue",
+    "vente_complementaire"
+  ]
+}

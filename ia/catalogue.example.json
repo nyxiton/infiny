@@ -1,0 +1,10 @@
+{
+  "products": [
+    {"sku":"SAC-001","name":"Sac en raphia","description":"Sac tressé, couleur naturelle. Kitapo vita amin’ny rofia.","price":35000,"currency":"MGA","stock":4},
+    {"sku":"CHAP-002","name":"Chapeau de paille","description":"Taille adulte. Satroka mololo.","price":22000,"currency":"MGA","stock":0}
+  ],
+  "faq": [
+    {"question":"Comment retirer une commande ?","answer":"Le retrait est possible du lundi au samedi, de 9 h à 17 h."},
+    {"question":"Aiza no ahazoana ny entana?","answer":"Azo alaina ao amin’ny fivarotana ny entana, manomboka amin’ny alatsinainy ka hatramin’ny sabotsy, amin’ny 9 ora maraina ka hatramin’ny 5 ora hariva."}
+  ]
+}
