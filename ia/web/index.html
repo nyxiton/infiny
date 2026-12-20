@@ -20,8 +20,30 @@
 </header>
 
 <main>
+<template id="bot-template">
+<svg class="bot" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+  <ellipse class="bot-shadow" cx="60" cy="112" rx="26" ry="4" fill="#141412" opacity=".12"/>
+  <g class="bot-body">
+    <line x1="60" y1="30" x2="60" y2="16" stroke="#141412" stroke-width="4" stroke-linecap="round"/>
+    <circle class="bot-antenna" cx="60" cy="13" r="6" fill="#c7a66a"/>
+    <rect x="12" y="52" width="10" height="22" rx="5" fill="#c7a66a"/>
+    <rect x="98" y="52" width="10" height="22" rx="5" fill="#c7a66a"/>
+    <rect x="18" y="28" width="84" height="70" rx="30" fill="#141412"/>
+    <rect x="28" y="40" width="64" height="44" rx="20" fill="#f7f4ee"/>
+    <g class="bot-eyes">
+      <ellipse class="bot-eye" cx="47" cy="59" rx="5.5" ry="7.5" fill="#141412"/>
+      <ellipse class="bot-eye" cx="73" cy="59" rx="5.5" ry="7.5" fill="#141412"/>
+      <circle cx="49" cy="56" r="1.8" fill="#fff"/>
+      <circle cx="75" cy="56" r="1.8" fill="#fff"/>
+    </g>
+    <circle cx="38" cy="70" r="4.5" fill="#f0b8a8" opacity=".8"/>
+    <circle cx="82" cy="70" r="4.5" fill="#f0b8a8" opacity=".8"/>
+    <path d="M53 70 Q60 77 67 70" fill="none" stroke="#141412" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>
+</template>
 <section id="login" class="card glass login">
-  <div class="login-mark" aria-hidden="true"><span></span></div>
+  <div class="mascot" data-bot></div>
   <p class="eyebrow">Bienvenue 👋</p>
   <h1>Connectez votre boutique</h1>
   <p>Saisissez l’identifiant et la clé API de la boutique, définis dans <code>shops.local.json</code> sur le serveur.</p>
@@ -36,7 +58,7 @@
 <div id="workspace" hidden>
 <section class="overview">
   <div class="overview-id">
-    <span class="avatar" aria-hidden="true">✦</span>
+    <span class="avatar bot-avatar" data-bot></span>
     <div><p class="eyebrow">Boutique active</p><h1 id="shop-name"></h1><p id="channel"></p></div>
   </div>
   <div class="actions shop-switch"><label for="shops" class="sr-only">Boutique</label><select id="shops"></select><button id="add-shop" type="button" class="ghost">+ Autre boutique</button></div>
@@ -176,11 +198,11 @@
 
   <section class="card glass test">
     <div class="section-head">
-      <div class="test-title"><span class="avatar small" aria-hidden="true">💬</span><div><h2>Tester l’agent</h2><p class="hint">Simulez un client, en français ou en malgache.</p></div></div>
+      <div class="test-title"><span class="avatar small bot-avatar" data-bot></span><div><h2>Tester l’agent</h2><p class="hint">Simulez un client, en français ou en malgache.</p></div></div>
       <button id="new-chat" type="button" class="ghost">Nouvelle conversation</button>
     </div>
     <div class="chat" id="chat-log" role="log" aria-label="Messages du test"></div>
-    <div class="typing" aria-hidden="true"><span></span><span></span><span></span><em>L’agent réfléchit…</em></div>
+    <div class="typing" aria-hidden="true"><i class="typing-bot" data-bot></i><span></span><span></span><span></span><em>Je réfléchis…</em></div>
     <div class="actions suggestions">
       <button type="button" id="sample-fr" class="chip">🇫🇷 Exemple en français</button>
       <button type="button" id="sample-mg" class="chip">🇲🇬 Ohatra amin’ny teny malagasy</button>

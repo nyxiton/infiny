@@ -27,6 +27,12 @@ async function request(shop, key, action, method = "GET", payload) {
     return data;
 }
 
+function makeBot() {
+    return byId("bot-template").content.firstElementChild.cloneNode(true);
+}
+
+for (const spot of document.querySelectorAll("[data-bot]")) spot.append(makeBot());
+
 function renderChat() {
     const log = byId("chat-log");
     log.replaceChildren();
@@ -43,7 +49,8 @@ function renderChat() {
     if (!log.childElementCount) {
         const empty = document.createElement("p");
         empty.className = "empty";
-        empty.textContent = "Écrivez un message comme le ferait un client.";
+        empty.append(makeBot());
+        empty.append("Bonjour ! Écrivez-moi comme le ferait un client.");
         log.append(empty);
     }
     log.scrollTop = log.scrollHeight;

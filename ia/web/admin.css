@@ -43,8 +43,8 @@ body { margin: 0; min-height: 100vh; background: var(--bg); }
 .brand strong { display: block; font-size: 1.05rem; }
 .brand small { color: var(--muted); font-size: .85rem; }
 .topbar-right { display: flex; align-items: center; gap: 12px; }
-.logo, .login-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--ink); }
-.logo span, .login-mark span { width: 40%; height: 40%; border-radius: 50%; border: 2.5px solid var(--gold); }
+.logo { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--ink); }
+.logo span { width: 40%; height: 40%; border-radius: 50%; border: 2.5px solid var(--gold); }
 .pulse { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; font-size: .85rem; color: var(--ok); background: var(--ok-soft); }
 .pulse i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
 
@@ -64,7 +64,8 @@ code { font-family: ui-monospace, Menlo, monospace; font-size: .88em; padding: 1
 
 /* Connexion */
 .login { width: min(100%, 460px); margin: 7vh auto 28px; }
-.login-mark { width: 52px; height: 52px; border-radius: 15px; margin-bottom: 18px; }
+.mascot { width: 104px; height: 104px; margin: -4px 0 10px -6px; }
+.mascot .bot { width: 100%; height: 100%; }
 .login form { margin-top: 18px; }
 
 /* En-tête de la boutique */
@@ -154,7 +155,7 @@ details form { margin-top: 14px; }
 .chat p.notice { margin: 0 auto; max-width: 100%; text-align: center; font-size: .9rem; background: var(--warn-soft); border-color: #f0dfb5; border-radius: 12px; }
 .chat p.notice strong { color: #7a5410; }
 .chat p.empty { margin: auto; max-width: 300px; text-align: center; color: var(--muted); background: none; border: 0; box-shadow: none; }
-.chat p.empty::before { content: "💬"; display: block; font-size: 1.8rem; margin-bottom: 6px; }
+.chat p.empty .bot { display: block; width: 96px; height: 96px; margin: 0 auto 8px; }
 #chat-log button { display: flex; margin-top: 8px; padding: 4px 10px; font-size: .82rem; border-radius: 8px; color: var(--gold-text); background: var(--gold-soft); border-color: #e9dcc0; }
 
 .typing { display: none; align-items: center; gap: 5px; margin: 10px 4px 0; color: var(--muted); font-size: .88rem; }
@@ -202,3 +203,26 @@ button.chip { padding: 6px 12px; border-radius: 999px; font-size: .88rem; font-w
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Petit bot */
+.bot { display: block; overflow: visible; }
+.bot-body { transform-box: fill-box; transform-origin: 50% 90%; animation: bot-float 3.2s ease-in-out infinite; }
+.bot-shadow { transform-box: fill-box; transform-origin: center; animation: bot-shadow 3.2s ease-in-out infinite; }
+.bot-eye { transform-box: fill-box; transform-origin: center; animation: bot-blink 4.5s infinite; }
+.bot-antenna { transform-box: fill-box; transform-origin: center; animation: bot-glow 2.4s ease-in-out infinite; }
+@keyframes bot-float { 50% { transform: translateY(-5px); } }
+@keyframes bot-shadow { 50% { transform: scaleX(.8); opacity: .07; } }
+@keyframes bot-blink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.1); } }
+@keyframes bot-glow { 50% { fill: #e2c88e; transform: scale(1.15); } }
+.mascot:hover .bot-body { animation: bot-wiggle .6s ease-in-out; }
+@keyframes bot-wiggle { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+
+.bot-avatar { padding: 4px; background: var(--gold-soft); }
+.bot-avatar .bot { width: 100%; height: 100%; }
+.bot-avatar .bot-shadow { display: none; }
+
+.typing-bot { display: inline-block; width: 30px; height: 30px; margin-right: 4px; }
+.typing-bot .bot { width: 100%; height: 100%; }
+.typing-bot .bot-shadow { display: none; }
+.typing-bot .bot-body { animation: bot-think 1s ease-in-out infinite; }
+@keyframes bot-think { 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
