@@ -1,6 +1,7 @@
 """Moteur de réponse local et accès aux données de la boutique."""
 
 import json
+import os
 import re
 import threading
 import time
@@ -11,6 +12,9 @@ from math import isfinite
 from urllib.error import URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+
+
+NUM_CTX = int(os.environ.get("OLLAMA_NUM_CTX", "4096"))
 
 
 class UpstreamError(Exception):
@@ -253,7 +257,7 @@ class Assistant:
             "messages": messages,
             "stream": False,
             "think": False,
-            "options": {"num_ctx": 8192, "num_predict": 350, "temperature": 0.2},
+            "options": {"num_ctx": NUM_CTX, "num_predict": 350, "temperature": 0.2},
             **options,
         })
         if not isinstance(result, dict) or not isinstance(result.get("message"), dict):
