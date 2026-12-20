@@ -85,10 +85,50 @@ Le modèle peut demander une consultation du prix ou du stock. Le service fait u
 
 ## Connecter Messenger
 
-1. Ajouter une clé aléatoire dans `IA_ADMIN_KEY` dans `ia/.env`. Utiliser une valeur distincte des clés de boutique, par exemple générée avec `python3 -c 'import secrets; print(secrets.token_urlsafe(32))'`, puis appliquer avec `docker compose up -d`.
-2. Dans Meta for Developers, créer une app Messenger. Ouvrir l’[administration locale](http://127.0.0.1:8090/admin/), puis **Réglages de la plateforme**. Enregistrer l’identifiant de l’app, son secret, sa version Graph et un jeton aléatoire choisi pour la vérification du webhook. Le relais SMTP se configure au même endroit.
-3. Publier `/webhooks/messenger` via un proxy HTTPS et déclarer l’URL et le jeton de vérification dans Meta. Activer le champ `messages`, y abonner la Page et générer son jeton. Un ancien proxy BotNix peut aussi diriger `/webhook/` vers ce service.
-4. Dans la rubrique **Messenger** de la boutique, saisir l’identifiant et le jeton de la Page. Le service vérifie l’identité de la Page et son abonnement auprès de Meta. Tester depuis Messenger avec un rôle autorisé. Les permissions à vérifier dans Meta sont `pages_messaging`, `pages_manage_metadata` et `pages_show_list`.
+Le but est d’obtenir un jeton de Page permanent et de le coller dans l’administration. Les étapes 1 à 4 se font une seule fois pour la plateforme. Les étapes 5 à 7 se refont pour chaque Page. Il faut un compte Facebook avec le contrôle total de la Page.
+
+Trois jetons interviennent :
+
+| Jeton | Créé par | Rôle | Où il va |
+| --- | --- | --- | --- |
+| Jeton de vérification | Vous, au hasard | Valider le webhook auprès de Meta | Réglages de la plateforme et Meta |
+| Jeton utilisateur (type User) | Meta, pour votre compte | Obtenir le jeton de Page | Nulle part, il sert d’intermédiaire |
+| Jeton de Page (type Page) | Meta, pour la Page | Répondre au nom de la Page | Rubrique **Messenger** de la boutique |
+
+### Une seule fois pour la plateforme
+
+1. **Clé admin.** Ajouter `IA_ADMIN_KEY` dans `ia/.env`, générée avec `python3 -c 'import secrets; print(secrets.token_urlsafe(32))'`. Elle doit faire au moins 32 caractères et différer de toutes les clés de boutique, sinon le service refuse de démarrer. Appliquer avec `docker compose up -d --force-recreate assistant` : un simple redémarrage ne relit pas `.env`.
+2. **App Meta.** Dans [Meta for Developers](https://developers.facebook.com), créer une app. Dans **Cas d’utilisation**, ajouter **Interagir avec les clients sur Messenger from Meta**. Dans **Personnaliser** → **Autorisations**, ajouter `pages_messaging`, `pages_manage_metadata`, `pages_read_engagement` et `pages_show_list` jusqu’au statut « Prête pour le test ». Noter l’identifiant de l’app et sa clé secrète dans **Paramètres de l’app** → **Général**.
+3. **Réglages de la plateforme.** Dans l’administration, ouvrir **Réglages de la plateforme** avec `IA_ADMIN_KEY`. Enregistrer l’identifiant de l’app, son secret, la version Graph (par exemple `v27.0`, celle de l’explorateur Graph) et un jeton de vérification aléatoire (`python3 -c 'import secrets; print(secrets.token_urlsafe(24))'`). Le relais SMTP se configure au même endroit.
+4. **Webhook.** Publier `/webhooks/messenger` via un proxy HTTPS (par exemple `https://ia.infiny.mg/webhooks/messenger`). Dans **Paramètres de l’API Messenger** → **Configurer les webhooks**, saisir cette URL et le même jeton de vérification, puis **Vérifier et enregistrer**. Un ancien proxy BotNix peut aussi diriger `/webhook/` vers ce service.
+
+### Pour chaque Page
+
+5. **Abonner la Page.** Dans **Paramètres de l’API Messenger** → **Générer des jetons d’accès**, cliquer sur **Connecter**, choisir la Page et accepter toutes les autorisations. Sur la ligne de la Page, **Ajouter des abonnements** → cocher uniquement `messages`.
+6. **Jeton de Page permanent.**
+   1. Dans l’[explorateur Graph](https://developers.facebook.com/tools/explorer/), choisir l’app (pas l’app par défaut) et **Token utilisateur**. Ajouter les quatre autorisations, puis **Generate Access Token**. Dans la fenêtre Facebook, cliquer sur **Modifier l’accès précédent** et cocher la Page.
+   2. Coller ce jeton dans le [débogueur de jetons](https://developers.facebook.com/tools/debug/accesstoken/). Vérifier dans **Étendues granulaires** que les autorisations portent sur la Page, et noter son identifiant. Le débogueur affiche Type User et une expiration dans une heure : c’est normal.
+   3. En bas du débogueur, cliquer sur **Étendre le token d’accès** et copier le **nouveau** jeton affiché sous le bouton.
+   4. Dans l’explorateur, avec ce jeton prolongé, lancer `ID_PAGE?fields=id,name,access_token`. La valeur `access_token` est le jeton de Page. `me/accounts` peut revenir vide quand la Page dépend d’un portefeuille Business : la requête directe contourne ce cas.
+   5. Contrôler ce jeton dans le débogueur : Type Page, la bonne Page, Expiration Jamais, et `pages_manage_metadata` dans les portées.
+7. **Lier et tester.** Dans la rubrique **Messenger** de la boutique, saisir l’identifiant et le jeton de la Page, puis **Vérifier et lier la Page**. Le service vérifie l’identité de la Page et son abonnement auprès de Meta. Tester depuis Messenger avec un compte qui a un rôle sur l’app : tant que l’app n’est pas publiée, Meta ne transmet que leurs messages. Répondre à tous les clients demande le contrôle de l’app par Meta, puis sa publication.
+
+Le jeton de Page permet d’écrire au nom de la Page : le conserver uniquement dans l’administration.
+
+### Erreurs courantes
+
+| Symptôme | Cause | Solution |
+| --- | --- | --- |
+| Formulaire absent de la rubrique Messenger | Réglages de la plateforme incomplets | Étape 3 |
+| « Accès plateforme refusé » | Conteneur lancé avant l’ajout de la clé, ou clé identique à une clé de boutique | Clé distincte, puis recréer le conteneur (étape 1) |
+| « Meta n’a pas pu vérifier la Page » | Meta refuse le jeton, sans détail affiché | Inspecter le jeton dans le débogueur |
+| « Cannot parse access token » | Jeton tronqué ou mauvais texte collé | Recopier avec le bouton Copier ; le jeton commence par `EAA` |
+| « requires the pages_read_engagement permission » | Jeton créé avant l’ajout de l’autorisation | Ajouter l’autorisation, refaire l’étape 6 |
+| Page absente du menu « Utilisateur ou Page » | Page non cochée lors de l’autorisation | **Modifier l’accès précédent**, cocher la Page |
+| `me/accounts` renvoie `data` vide | Page gérée par un portefeuille Business | Requête directe `ID_PAGE?fields=id,name,access_token` |
+| Débogueur : Type User ou expiration dans une heure | Jeton utilisateur non prolongé | Étape 6, points 3 et 4 |
+| « Abonnez cette Page au champ messages » | Abonnement manquant | Étape 5 |
+| L’agent répond aux testeurs mais pas aux clients | App non publiée | Contrôle de l’app par Meta, puis publication |
 
 Les anciennes valeurs de configuration servent au démarrage. Après une sauvegarde depuis l’administration, les valeurs enregistrées dans SQLite sont utilisées. Les secrets et jetons sont conservés côté serveur sans être renvoyés à l’interface. Délier une Page arrête les réponses locales. L’abonnement Meta se gère dans le tableau de bord de l’application.
 
