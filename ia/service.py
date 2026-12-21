@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS knowledge (shop TEXT PRIMARY KEY, data TEXT NOT NULL)
 CREATE TABLE IF NOT EXISTS agents (shop TEXT PRIMARY KEY, name TEXT NOT NULL, instructions TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS shop_models (shop TEXT PRIMARY KEY, model TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS admin_settings (id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS common_knowledge (id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS handoff_topics (shop TEXT PRIMARY KEY, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS shop_alert_settings (shop TEXT PRIMARY KEY, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS messenger_pages (
@@ -128,6 +129,27 @@ def needs_manager(question, topics):
     message = messenger_trigger(question)
     return bool(NEGOTIATION.search(message) or DELIVERY_STATUS.search(message)
                 or any(" " + messenger_trigger(topic) + " " in " " + message + " " for topic in topics))
+
+
+COMMON_FAQ_LIMIT = 500
+
+
+def common_entries(entries, limit=COMMON_FAQ_LIMIT):
+    """Valide des questions-réponses communes et refuse les doublons."""
+    if not isinstance(entries, list) or len(entries) > limit:
+        raise Problem(400, f"Prévoyez au maximum {limit} questions communes.")
+    clean = {}
+    for number, entry in enumerate(entries, 1):
+        try:
+            question = field(entry.get("question"), 200)
+            answer = field(entry.get("answer"), 500)
+        except (AttributeError, Problem):
+            raise Problem(400, f"Vérifiez la question et la réponse de la ligne {number}.")
+        key = messenger_trigger(question)
+        if not key or key in clean:
+            raise Problem(400, f"La question de la ligne {number} est vide ou en double.")
+        clean[key] = {"question": question, "answer": answer}
+    return clean
 
 
 def catalog(payload):
@@ -262,6 +284,32 @@ class Service:
         row = db.execute("SELECT model FROM shop_models WHERE shop=?", (shop,)).fetchone()
         return row["model"] if row else None
 
+    @staticmethod
+    def common_knowledge(db):
+        row = db.execute("SELECT data FROM common_knowledge WHERE id=1").fetchone()
+        return json.loads(row["data"]) if row else {"faq": []}
+
+    def put_common_knowledge(self, data):
+        entries = list(common_entries(data.get("faq") if isinstance(data, dict) else None).values())
+        with self.db() as db:
+            db.execute("INSERT OR REPLACE INTO common_knowledge VALUES (1, ?)", (json.dumps({"faq": entries}, ensure_ascii=False),))
+        return {"faq": entries}
+
+    def add_common_knowledge(self, entries):
+        additions = common_entries(entries)
+        if not additions:
+            raise Problem(400, "Ajoutez au moins une question.")
+        with self.db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            current = {messenger_trigger(entry["question"]): entry for entry in self.common_knowledge(db)["faq"]}
+            added = sum(1 for key in additions if key not in current)
+            current.update(additions)
+            if len(current) > COMMON_FAQ_LIMIT:
+                raise Problem(400, f"Les connaissances communes sont limitées à {COMMON_FAQ_LIMIT} questions.")
+            data = {"faq": list(current.values())}
+            db.execute("INSERT OR REPLACE INTO common_knowledge VALUES (1, ?)", (json.dumps(data, ensure_ascii=False),))
+        return {**data, "added": added, "updated": len(additions) - added}
+
     def answer(self, session, question):
         with self.inference:
             with self.db() as db:
@@ -272,6 +320,7 @@ class Service:
                     language = reply_language(question) or "fr"
                     return {"reply": MANAGER_REPLY[language], "language": language, "needs_human": True}
                 source = db.execute("SELECT data FROM knowledge WHERE shop=?", session[:1]).fetchone()
+                common = self.common_knowledge(db)["faq"]
                 agent = self.agent(db, session[0])
                 selected_model = self.model_for(db, session[0])
                 rows = db.execute(
@@ -284,6 +333,11 @@ class Service:
                 for entry in knowledge["faq"]:
                     if any(messenger_trigger(text) == trigger for text in entry.get("messenger_triggers", [])):
                         return {"reply": entry["answer"], "language": entry["language"], "needs_human": False}
+            if common:
+                # La FAQ de la boutique l’emporte sur une question commune équivalente.
+                own = {messenger_trigger(entry["question"]) for entry in knowledge["faq"]}
+                knowledge = {**knowledge, "faq": knowledge["faq"] + [
+                    entry for entry in common if messenger_trigger(entry["question"]) not in own]}
             history = []
             for row in reversed(rows):
                 history.extend([{"role": "user", "content": row["question"]},
@@ -744,13 +798,20 @@ class Handler(BaseHTTPRequestHandler):
             if self.command == "POST":
                 app.webhook(self.body(), self.headers.get("X-Hub-Signature-256", ""))
                 return 200, {"received": True}
-        if route.path == "/v1/admin/settings":
+        if route.path in ("/v1/admin/settings", "/v1/admin/knowledge", "/v1/admin/training"):
             header = self.headers.get("Authorization", "")
             if len(app.admin_key) < 32 or not hmac.compare_digest(header.encode(), ("Bearer " + app.admin_key).encode()):
                 raise Problem(401, "Accès plateforme refusé.")
-            if self.command == "GET":
+            if route.path == "/v1/admin/knowledge" and self.command == "GET":
+                with app.db() as db:
+                    return 200, app.common_knowledge(db)
+            if route.path == "/v1/admin/knowledge" and self.command == "PUT":
+                return 200, app.put_common_knowledge(parse_json(self.body()))
+            if route.path == "/v1/admin/training" and self.command == "POST":
+                return 200, app.add_common_knowledge(parse_json(self.body()).get("entries"))
+            if route.path == "/v1/admin/settings" and self.command == "GET":
                 return 200, app.settings()
-            if self.command == "PUT":
+            if route.path == "/v1/admin/settings" and self.command == "PUT":
                 return 200, app.put_settings(parse_json(self.body()))
             raise Problem(405, "Méthode indisponible")
         match = re.fullmatch(r"/v1/shops/([A-Za-z0-9_-]{1,100})/(agent|knowledge|chat|test-chat|handoffs|resume|models|info|messenger|alert-settings|corrections|training|handoff-topics)", route.path)
@@ -759,7 +820,10 @@ class Handler(BaseHTTPRequestHandler):
         shop, action = match.groups()
         app.authenticate(shop, self.headers.get("Authorization", ""))
         if action == "info" and self.command == "GET":
-            return 200, {"name": app.shops[shop]["name"], "messenger": bool(app.messenger_status(shop)["page"])}
+            with app.db() as db:
+                common = len(app.common_knowledge(db)["faq"])
+            return 200, {"name": app.shops[shop]["name"], "messenger": bool(app.messenger_status(shop)["page"]),
+                         "common_faq": common}
         if action == "handoff-topics" and self.command == "GET":
             with app.db() as db:
                 return 200, {"defaults": DEFAULT_HANDOFF_TOPICS, "topics": app.handoff_topics(db, shop)}

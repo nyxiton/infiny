@@ -103,7 +103,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--g
 input[type="file"] { padding: 8px; background: var(--soft); border-style: dashed; }
 input[type="file"]::file-selector-button { font: inherit; font-weight: 600; margin-right: 12px; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--card); cursor: pointer; }
 textarea { resize: vertical; }
-#catalogue { font: .85rem/1.5 ui-monospace, Menlo, monospace; background: var(--soft); }
+#catalogue, #common-json { font: .85rem/1.5 ui-monospace, Menlo, monospace; background: var(--soft); }
 
 button { cursor: pointer; font-weight: 600; }
 button:hover { background: var(--soft); border-color: #c9bea9; }

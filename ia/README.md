@@ -158,6 +158,29 @@ Dans **Entraîner mon IA**, ajouter une ou plusieurs questions avec leurs répon
 
 Le fichier [formation-fr.json](formation-fr.json) contient un jeu de questions clients générales en français. Il peut être chargé dans une autre boutique avec `POST /v1/shops/{boutique}/training` et sa clé API. Vérifier les entrées déjà présentes avant de réimporter le fichier, car une question équivalente met à jour sa réponse. Renseigner les coordonnées et les conditions réelles de la boutique dans sa FAQ.
 
+### Connaissances communes
+
+Les connaissances communes sont une FAQ partagée par toutes les boutiques, jusqu’à 500 questions. Elles se gèrent dans **Réglages de la plateforme**, avec `IA_ADMIN_KEY`. À chaque réponse, l’agent consulte la FAQ de la boutique puis les questions communes. Si une boutique a sa propre réponse à une question équivalente (casse, accents et ponctuation ignorés), c’est la sienne qui est utilisée. Les questions communes ne comptent pas dans la limite de 300 de chaque boutique.
+
+Dans l’interface, charger un fichier JSON (`{"faq": [...]}`, `{"entries": [...]}` ou une liste de `{"question", "answer"}`), puis choisir :
+
+- **Ajouter et mettre à jour** : ajoute les nouvelles questions et remplace la réponse des questions déjà présentes ;
+- **Remplacer tout** : remplace toutes les questions communes par le contenu affiché.
+
+Avec l’API, depuis le serveur :
+
+```sh
+# Ajouter ou mettre à jour (500 questions maximum par envoi)
+curl --fail-with-body -X POST http://127.0.0.1:8090/v1/admin/training \
+  -H "Authorization: Bearer $IA_ADMIN_KEY" -H 'Content-Type: application/json' \
+  --data-binary @formation-fr.json
+
+# Lire, ou tout remplacer avec {"faq": [...]}
+curl --fail-with-body http://127.0.0.1:8090/v1/admin/knowledge -H "Authorization: Bearer $IA_ADMIN_KEY"
+```
+
+La rubrique **Catalogue** de chaque boutique affiche le nombre de questions communes disponibles.
+
 ## Exploitation
 
 Lancer une instance du service par base SQLite. Le port est local par défaut. Pour le pilote, limiter les requêtes au niveau du proxy HTTPS et n’exposer les routes privées qu’aux intégrations autorisées. Sauvegarder la base SQLite et protéger `shops.local.json`. Le pilote conserve l’historique dans SQLite, sans purge automatique. Définir la rétention et organiser l’accès des opérateurs avant une mise en location. La gestion des abonnements et la facturation se font en dehors de ce service.

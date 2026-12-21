@@ -174,6 +174,45 @@ class ServiceTest(unittest.TestCase):
             self.assertEqual(self.service.alert_settings(db, "a")["emails"], ["owner@example.com"])
             self.assertEqual(self.service.alert_settings(db, "b")["emails"], [])
 
+    @patch("assistant.request_json")
+    def test_common_knowledge_is_admin_only_shared_and_overridden_by_shop(self, transport):
+        self.service.admin_key = "x" * 32
+        request = SimpleNamespace(path="/v1/admin/training", command="POST",
+                                  headers={"Authorization": "Bearer " + "a" * 32},
+                                  server=SimpleNamespace(app=self.service))
+        entries = [{"question": "Paiement ?", "answer": "MVola ou espèces."},
+                   {"question": "Livraison en province ?", "answer": "Par transporteur."}]
+        request.body = lambda: json.dumps({"entries": entries}).encode()
+        with self.assertRaises(Problem):
+            Handler.dispatch(request)
+        request.headers["Authorization"] = "Bearer " + "x" * 32
+        status, data = Handler.dispatch(request)
+        self.assertEqual((status, data["added"], data["updated"]), (200, 2, 0))
+        request.body = lambda: json.dumps({"entries": [entries[0], entries[0]]}).encode()
+        with self.assertRaises(Problem):
+            Handler.dispatch(request)
+        request.body = lambda: json.dumps({"entries": [{"question": "PAIEMENT !", "answer": "MVola uniquement."}]}).encode()
+        status, data = Handler.dispatch(request)
+        self.assertEqual((len(data["faq"]), data["added"], data["updated"]), (2, 0, 1))
+        self.service.memorize("a", [{"question": "Livraison en province", "answer": "Seulement Tamatave."}])
+        transport.return_value = {"message": {"content": '{"reply":"Oui","language":"fr","needs_human":false}'}}
+        self.service.answer(("a", "api", "c"), "Comment payer ?")
+        prompt = transport.call_args.kwargs["data"]["messages"][0]["content"]
+        self.assertIn("MVola uniquement.", prompt)
+        self.assertNotIn("Par transporteur.", prompt)
+        self.service.answer(("b", "api", "c"), "Livrez-vous en province ?")
+        self.assertIn("Par transporteur.", transport.call_args.kwargs["data"]["messages"][0]["content"])
+        with self.service.db() as db:
+            stored = json.loads(db.execute("SELECT data FROM knowledge WHERE shop='a'").fetchone()["data"])
+        self.assertEqual(len(stored["faq"]), 1)
+        request.path, request.command = "/v1/admin/knowledge", "PUT"
+        request.body = lambda: json.dumps({"faq": []}).encode()
+        self.assertEqual(Handler.dispatch(request), (200, {"faq": []}))
+        info = SimpleNamespace(path="/v1/shops/b/info", command="GET",
+                               headers={"Authorization": "Bearer " + "b" * 32},
+                               server=SimpleNamespace(app=self.service))
+        self.assertEqual(Handler.dispatch(info)[1]["common_faq"], 0)
+
     @patch("service.request_json")
     def test_messenger_alert_uses_only_recent_configured_admins(self, meta):
         self.service.shops["a"]["handoff_messenger_admins"] = ["321", "654"]

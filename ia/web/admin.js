@@ -65,7 +65,9 @@ function showProfile(profile) {
 function showKnowledge(data) {
     savedCatalogue = JSON.stringify(data, null, 2);
     byId("catalogue").value = savedCatalogue;
-    byId("counts").textContent = data.products.length + " produit(s) · " + data.faq.length + " question(s)";
+    const common = active?.info?.common_faq;
+    byId("counts").textContent = data.products.length + " produit(s) · " + data.faq.length + " question(s)"
+        + (common ? " · + " + common + " question(s) commune(s)" : "");
 }
 
 function showModels(data) {
@@ -389,8 +391,8 @@ byId("alert-settings").addEventListener("submit", event => {
 });
 
 let platformKey = "";
-async function platformRequest(method = "GET", payload) {
-    const response = await fetch("/v1/admin/settings", {
+async function platformRequest(method = "GET", payload, path = "/v1/admin/settings") {
+    const response = await fetch(path, {
         method, headers: { Authorization: "Bearer " + platformKey, "Content-Type": "application/json" },
         body: payload === undefined ? undefined : JSON.stringify(payload),
     });
@@ -422,6 +424,8 @@ byId("platform-login").addEventListener("submit", async event => {
         byId("platform-login").hidden = true;
         byId("platform").hidden = false;
         tell("platform");
+        showCommon(await platformRequest("GET", undefined, "/v1/admin/knowledge"));
+        byId("common").hidden = false;
     } catch (error) {
         platformKey = "";
         tell("platform", error.message + " Vérifiez IA_ADMIN_KEY sur le serveur.", true);
@@ -655,3 +659,57 @@ for (const tab of document.querySelectorAll(".tabs [data-tab]")) {
         }
     });
 }
+
+function showCommon(data) {
+    byId("common-json").value = JSON.stringify({ faq: data.faq }, null, 2);
+    byId("common-count").textContent = data.faq.length + " question(s) commune(s), partagée(s) par toutes les boutiques";
+}
+
+function commonEntries(text) {
+    const data = JSON.parse(text);
+    const entries = Array.isArray(data) ? data : data?.faq ?? data?.entries;
+    if (!Array.isArray(entries)) throw new Error("Le JSON doit contenir une liste \"faq\" ou \"entries\".");
+    return entries.map(({ question, answer }) => ({ question, answer }));
+}
+
+byId("common-file").addEventListener("change", async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+        if (file.size > 2000000) throw new Error("Le fichier dépasse 2 Mo.");
+        const entries = commonEntries(await file.text());
+        byId("common-json").value = JSON.stringify({ faq: entries }, null, 2);
+        tell("common", entries.length + " question(s) chargée(s). Cliquez sur « Ajouter et mettre à jour » pour les enregistrer.");
+    } catch (error) {
+        tell("common", "Impossible de lire ce fichier JSON. " + error.message, true);
+    }
+    event.target.value = "";
+});
+
+byId("common").addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = event.submitter;
+    let entries;
+    try {
+        entries = commonEntries(byId("common-json").value);
+    } catch (error) {
+        tell("common", "JSON invalide. " + error.message, true);
+        return;
+    }
+    const replace = button.value === "replace";
+    if (replace && !confirm("Remplacer toutes les connaissances communes par ce contenu ? Les autres questions communes seront supprimées.")) return;
+    button.disabled = true;
+    tell("common", "En cours…");
+    try {
+        const data = replace
+            ? await platformRequest("PUT", { faq: entries }, "/v1/admin/knowledge")
+            : await platformRequest("POST", { entries }, "/v1/admin/training");
+        showCommon(data);
+        tell("common", replace ? "Connaissances communes remplacées."
+            : data.added + " ajoutée(s), " + data.updated + " mise(s) à jour. Actif dès la prochaine réponse.");
+    } catch (error) {
+        tell("common", error.message, true);
+    } finally {
+        button.disabled = false;
+    }
+});

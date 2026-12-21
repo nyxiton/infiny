@@ -244,6 +244,19 @@
     <button class="primary">Enregistrer les réglages de la plateforme</button>
   </form>
   <p class="status" id="platform-status" role="status"></p>
+  <form id="common" class="subsection" autocomplete="off" hidden>
+    <h3>Connaissances communes</h3>
+    <p class="hint">Questions et réponses utilisées par toutes les boutiques, par exemple le paiement, la livraison en province ou les salutations en malgache. Si une boutique a sa propre réponse à la même question, c’est la sienne qui est utilisée.</p>
+    <p id="common-count" class="chip-line"></p>
+    <label class="dropzone">Charger un fichier JSON <input id="common-file" type="file" accept=".json,application/json"></label>
+    <label>Questions communes <textarea id="common-json" rows="10" spellcheck="false" placeholder='{ "faq": [ { "question": "…", "answer": "…" } ] }'></textarea></label>
+    <p class="hint">Format accepté : <code>{"faq": [...]}</code>, <code>{"entries": [...]}</code> ou une liste. Question : 200 caractères au maximum, réponse : 500.</p>
+    <div class="actions">
+      <button class="primary" value="add">Ajouter et mettre à jour</button>
+      <button class="ghost danger" value="replace">Remplacer tout</button>
+    </div>
+    <p class="status" id="common-status" role="status"></p>
+  </form>
 </details>
 
 <dialog id="correction-dialog" aria-labelledby="correction-title">
