@@ -156,6 +156,8 @@ Dans **Conversations à reprendre** ou sous une réponse de **Tester l’agent**
 
 Dans **Entraîner mon IA**, ajouter une ou plusieurs questions avec leurs réponses et les enregistrer ensemble. Chaque question rejoint la FAQ de la boutique ou met à jour sa réponse existante si elle diffère uniquement par la casse, les accents ou la ponctuation. Enregistrer jusqu’à 50 questions à la fois, dans la limite de 300 entrées dans la FAQ.
 
+Pour un fichier complet, utiliser **Importer un fichier d’entraînement** dans la même rubrique. Le fichier peut être en JSON ou en JSONL : une liste de questions-réponses (`question`, `answer`, éventuellement sous `faq` ou `entries`), ou des conversations au format `messages` (system, user, assistant), comme `infiny_train.json`. Seuls les échanges d’une question et d’une réponse sont retenus. Les conversations à plusieurs échanges, les scénarios simulés (message système contenant « simul »), les questions de plus de 200 caractères et les réponses de plus de 500 caractères sont ignorés, avec un résumé avant l’import. L’envoi se fait par lots de 50, dans la limite de 300 questions par boutique. Le même lecteur sert aux **connaissances communes**. Ne pas importer les fichiers de validation : ils servent à tester l’agent.
+
 Le fichier [formation-fr.json](formation-fr.json) contient un jeu de questions clients générales en français. Il peut être chargé dans une autre boutique avec `POST /v1/shops/{boutique}/training` et sa clé API. Vérifier les entrées déjà présentes avant de réimporter le fichier, car une question équivalente met à jour sa réponse. Renseigner les coordonnées et les conditions réelles de la boutique dans sa FAQ.
 
 ### Connaissances communes

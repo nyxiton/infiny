@@ -2,7 +2,7 @@
 
 const byId = id => document.getElementById(id);
 const connections = new Map();
-const forms = ["agent", "model", "knowledge", "chat", "messenger", "alert-settings", "handoffs", "training", "handoff-topics"];
+const forms = ["agent", "model", "knowledge", "chat", "messenger", "alert-settings", "handoffs", "training", "training-file", "handoff-topics"];
 let active;
 let revision = 0;
 let savedCatalogue = "";
@@ -144,6 +144,7 @@ async function openShop(shop) {
         showKnowledge(knowledge);
         resetTraining();
         byId("file").value = "";
+        clearTrainingFile();
         byId("product").reset();
         byId("quick-reply").reset();
         fields("chat").message.value = "";
@@ -666,10 +667,7 @@ function showCommon(data) {
 }
 
 function commonEntries(text) {
-    const data = JSON.parse(text);
-    const entries = Array.isArray(data) ? data : data?.faq ?? data?.entries;
-    if (!Array.isArray(entries)) throw new Error("Le JSON doit contenir une liste \"faq\" ou \"entries\".");
-    return entries.map(({ question, answer }) => ({ question, answer }));
+    return parseTrainingFile(text).entries;
 }
 
 byId("common-file").addEventListener("change", async event => {
@@ -677,9 +675,10 @@ byId("common-file").addEventListener("change", async event => {
     if (!file) return;
     try {
         if (file.size > 2000000) throw new Error("Le fichier dépasse 2 Mo.");
-        const entries = commonEntries(await file.text());
+        const { entries, skipped } = parseTrainingFile(await file.text());
         byId("common-json").value = JSON.stringify({ faq: entries }, null, 2);
-        tell("common", entries.length + " question(s) chargée(s). Cliquez sur « Ajouter et mettre à jour » pour les enregistrer.");
+        tell("common", entries.length + " question(s) chargée(s)" + skippedText(skipped)
+            + ". Cliquez sur « Ajouter et mettre à jour » pour les enregistrer.");
     } catch (error) {
         tell("common", "Impossible de lire ce fichier JSON. " + error.message, true);
     }
@@ -712,4 +711,98 @@ byId("common").addEventListener("submit", async event => {
     } finally {
         button.disabled = false;
     }
+});
+
+// Lecture des fichiers d’entraînement : questions-réponses ou conversations au format messages.
+const normalizeQuestion = text => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+function parseTrainingFile(text) {
+    let data;
+    try {
+        data = JSON.parse(text);
+    } catch {
+        data = text.split(/\r?\n/).filter(line => line.trim()).map((line, index) => {
+            try { return JSON.parse(line); } catch { throw new Error("Ligne " + (index + 1) + " illisible."); }
+        });
+    }
+    const items = Array.isArray(data) ? data : data?.faq ?? data?.entries ?? (data?.messages ? [data] : null);
+    if (!Array.isArray(items)) throw new Error("Aucune liste de questions ou de conversations trouvée.");
+    const skipped = { multi: 0, simulated: 0, length: 0, invalid: 0 };
+    const kept = new Map();
+    for (const item of items) {
+        let question = item?.question, answer = item?.answer;
+        if (Array.isArray(item?.messages)) {
+            const system = item.messages.find(message => message?.role === "system")?.content || "";
+            const turns = item.messages.filter(message => message?.role !== "system");
+            if (/simul/i.test(system)) { skipped.simulated++; continue; }
+            if (turns.length !== 2 || turns[0]?.role !== "user" || turns[1]?.role !== "assistant") { skipped.multi++; continue; }
+            [question, answer] = [turns[0].content, turns[1].content];
+        }
+        if (typeof question !== "string" || typeof answer !== "string" || !question.trim() || !answer.trim()) {
+            skipped.invalid++; continue;
+        }
+        question = question.trim(); answer = answer.trim();
+        if (question.length > 200 || answer.length > 500) { skipped.length++; continue; }
+        kept.set(normalizeQuestion(question), { question, answer });
+    }
+    return { entries: Array.from(kept.values()), skipped };
+}
+
+function skippedText(skipped) {
+    const parts = [];
+    if (skipped.multi) parts.push(skipped.multi + " conversation(s) à plusieurs échanges");
+    if (skipped.simulated) parts.push(skipped.simulated + " scénario(s) simulé(s)");
+    if (skipped.length) parts.push(skipped.length + " trop longue(s)");
+    if (skipped.invalid) parts.push(skipped.invalid + " incomplète(s)");
+    return parts.length ? " (ignorées : " + parts.join(", ") + ")" : "";
+}
+
+let pendingTraining = [];
+function clearTrainingFile() {
+    pendingTraining = [];
+    byId("training-file-input").value = "";
+    byId("training-file-summary").textContent = "";
+    byId("training-file-send").disabled = true;
+}
+
+byId("training-file-input").addEventListener("change", async event => {
+    const file = event.target.files[0];
+    const version = revision;
+    pendingTraining = [];
+    byId("training-file-send").disabled = true;
+    byId("training-file-summary").textContent = "";
+    if (!file) return;
+    try {
+        if (file.size > 5000000) throw new Error("Le fichier dépasse 5 Mo.");
+        const { entries, skipped } = parseTrainingFile(await file.text());
+        if (version !== revision) return;
+        if (!entries.length) throw new Error("Aucune question exploitable" + skippedText(skipped) + ".");
+        pendingTraining = entries;
+        byId("training-file-summary").textContent = entries.length + " question(s) prête(s)" + skippedText(skipped);
+        byId("training-file-send").disabled = false;
+        tell("training-file", entries.length > 300
+            ? "Attention : une boutique est limitée à 300 questions. Utilisez plutôt les connaissances communes pour un gros fichier."
+            : "Vérifiez le résumé puis cliquez sur « Importer dans cette boutique ».", entries.length > 300);
+    } catch (error) {
+        if (version === revision) tell("training-file", "Impossible de lire ce fichier. " + error.message, true);
+    }
+});
+
+byId("training-file").addEventListener("submit", event => {
+    event.preventDefault();
+    const entries = pendingTraining;
+    if (!entries.length) return;
+    useShop("training-file", event.submitter, "training", async (call, isCurrent) => {
+        let done = 0;
+        for (let start = 0; start < entries.length; start += 50) {
+            const result = await call("POST", { entries: entries.slice(start, start + 50) });
+            if (!isCurrent()) return;
+            done = Math.min(start + 50, entries.length);
+            applyMemorizedKnowledge(result.knowledge, result.updates);
+            tell("training-file", done + " / " + entries.length + " questions importées…");
+        }
+        clearTrainingFile();
+        tell("training-file", entries.length + " question(s) importée(s) dans la FAQ de cette boutique.");
+    }).finally(() => { byId("training-file-send").disabled = !pendingTraining.length; });
 });

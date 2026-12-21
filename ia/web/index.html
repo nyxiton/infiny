@@ -101,6 +101,14 @@
         </div>
         <p class="status" id="training-status" role="status"></p>
       </form>
+      <form id="training-file" class="subsection">
+        <h3>Importer un fichier d’entraînement</h3>
+        <p class="hint">Fichier JSON ou JSONL : une liste de questions-réponses (<code>question</code>, <code>answer</code>) ou des conversations au format <code>messages</code> (system, user, assistant). Seuls les échanges d’une question et d’une réponse sont retenus ; les scénarios simulés sont ignorés.</p>
+        <label class="dropzone">Fichier <input id="training-file-input" type="file" accept=".json,.jsonl,application/json"></label>
+        <p id="training-file-summary" class="chip-line"></p>
+        <button class="primary" id="training-file-send" disabled>Importer dans cette boutique</button>
+        <p class="status" id="training-file-status" role="status"></p>
+      </form>
       <template id="training-row-template">
         <fieldset class="training-row">
           <legend></legend>
@@ -248,9 +256,9 @@
     <h3>Connaissances communes</h3>
     <p class="hint">Questions et réponses utilisées par toutes les boutiques, par exemple le paiement, la livraison en province ou les salutations en malgache. Si une boutique a sa propre réponse à la même question, c’est la sienne qui est utilisée.</p>
     <p id="common-count" class="chip-line"></p>
-    <label class="dropzone">Charger un fichier JSON <input id="common-file" type="file" accept=".json,application/json"></label>
+    <label class="dropzone">Charger un fichier JSON <input id="common-file" type="file" accept=".json,.jsonl,application/json"></label>
     <label>Questions communes <textarea id="common-json" rows="10" spellcheck="false" placeholder='{ "faq": [ { "question": "…", "answer": "…" } ] }'></textarea></label>
-    <p class="hint">Format accepté : <code>{"faq": [...]}</code>, <code>{"entries": [...]}</code> ou une liste. Question : 200 caractères au maximum, réponse : 500.</p>
+    <p class="hint">Formats acceptés : <code>{"faq": [...]}</code>, <code>{"entries": [...]}</code>, une liste de questions-réponses, ou un fichier de conversations au format <code>messages</code> (JSON ou JSONL). Question : 200 caractères au maximum, réponse : 500.</p>
     <div class="actions">
       <button class="primary" value="add">Ajouter et mettre à jour</button>
       <button class="ghost danger" value="replace">Remplacer tout</button>
