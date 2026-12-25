@@ -66,3 +66,52 @@ curl -I http://localhost:8080/wp-admin/install.php
 
 Après l'installation, vérifier l'accès à l'administration et à la page des mises à jour.
 Cette configuration est destinée au développement local.
+
+## Gestion multi boutique physique
+
+Module indépendant pour gérer les boutiques qui louent un espace dans le local commercial.
+Il tourne sur un WordPress + WooCommerce dédié (`wordpress-physique`), avec sa propre base
+MariaDB (`mariadb-physique`) : aucune donnée n'est partagée avec le WordPress principal ni
+avec le boutique-admin existant (un WordPress par boutique). Le code est dans `boutique-physique/`.
+
+### Installation
+
+```sh
+docker compose up -d --build mariadb-physique wordpress-physique
+docker compose run --rm wordpress-physique-cli wp core install --url=https://physique.infiny.mg \
+  --title="Local Infiny" --admin_user=<identifiant> --admin_email=<email> --prompt=admin_password
+docker compose run --rm wordpress-physique-cli php -d memory_limit=1G /usr/local/bin/wp core update
+docker compose run --rm wordpress-physique-cli php -d memory_limit=1G /usr/local/bin/wp plugin install woocommerce --activate
+docker compose run --rm wordpress-physique-cli php -d memory_limit=1G /usr/local/bin/wp option update woocommerce_currency MGA
+```
+
+Le site écoute sur `127.0.0.1:8082` (`WORDPRESS_PHYSIQUE_PORT`). Côté serveur, ajouter à Caddy :
+
+```
+physique.infiny.mg {
+    reverse_proxy 127.0.0.1:8082
+}
+```
+
+La page d'accueil du site ouvre directement la gestion (`/?physique=1`).
+
+### Fonctionnement
+
+- **Administrateur du local** (administrateur WordPress) : ajoute, modifie, retire ou supprime
+  les boutiques, crée leurs comptes, choisit en haut de page la boutique sur laquelle il travaille
+  (ou « Toutes les boutiques » pour la vue d'ensemble), enregistre les ventes, les versements,
+  les paiements et les loyers.
+- **Compte boutique** (rôle « Boutique physique ») : voit uniquement sa boutique — tableau de bord,
+  ventes, argent, journal — en lecture seule ; il peut ajouter et modifier ses produits et son stock.
+  Il n'a pas accès à l'administration WordPress. Une boutique retirée ne peut plus se connecter.
+- **Ventes** : vraies commandes WooCommerce marquées par boutique. Deux types :
+  *payée sur place* (le local encaisse, puis doit la somme à la boutique, commission déduite) ou
+  *récupération* (le client a payé la boutique ; le stock baisse, seule la commission compte, due par
+  la boutique). L'annulation remet le stock.
+- **Argent**, options cochées par boutique : commission (taux figé sur chaque vente), loyer mensuel
+  (mois dus, payés, impayés, possibilité de le retenir sur le solde). Les versements à la boutique
+  et les paiements reçus de la boutique sont toujours suivis, avec le solde restant.
+- **Journal** : chaque action (connexions, boutiques, comptes, produits avec avant → après, ventes,
+  annulations avec motif, mouvements d'argent, suppressions avec motif) est enregistrée avec la date,
+  l'utilisateur et l'adresse IP. Les changements faits directement dans WooCommerce sont aussi notés
+  (« hors interface »). Le journal ne se modifie pas ; l'admin peut l'exporter en CSV.
