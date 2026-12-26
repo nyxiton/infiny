@@ -78,7 +78,7 @@ avec le boutique-admin existant (un WordPress par boutique). Le code est dans `b
 
 ```sh
 docker compose up -d --build mariadb-physique wordpress-physique
-docker compose run --rm wordpress-physique-cli wp core install --url=https://physique.infiny.mg \
+docker compose run --rm wordpress-physique-cli wp core install --url=https://location.infiny.mg \
   --title="Local Infiny" --admin_user=<identifiant> --admin_email=<email> --prompt=admin_password
 docker compose run --rm wordpress-physique-cli php -d memory_limit=1G /usr/local/bin/wp core update
 docker compose run --rm wordpress-physique-cli php -d memory_limit=1G /usr/local/bin/wp plugin install woocommerce --activate
@@ -88,7 +88,7 @@ docker compose run --rm wordpress-physique-cli php -d memory_limit=1G /usr/local
 Le site écoute sur `127.0.0.1:8082` (`WORDPRESS_PHYSIQUE_PORT`). Côté serveur, ajouter à Caddy :
 
 ```
-physique.infiny.mg {
+location.infiny.mg {
     reverse_proxy 127.0.0.1:8082
 }
 ```
