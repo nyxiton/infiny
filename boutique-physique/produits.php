@@ -58,6 +58,10 @@ function stock_pill(\WC_Product $product): string {
 
 function products_page(int $id): void {
     $shop = current_shop_id();
+    if (input($_GET, 'import') === '1') {
+        $shop ? import_page(shop($shop)) : choose_shop_notice('importer ses produits');
+        return;
+    }
     if ($id || input($_GET, 'nouveau') === '1') {
         if (!$id && !$shop) {
             choose_shop_notice('ajouter un produit');
@@ -81,6 +85,9 @@ function products_page(int $id): void {
         <?php
         button($low ? 'Voir tout le stock' : 'Voir le stock faible', url('produits', $low ? [] : ['faible' => 1]));
         if ($shop) {
+            if (shop_source(shop($shop))) {
+                button('Importer depuis boutique-admin', url('produits', ['import' => 1]));
+            }
             button('Ajouter un produit', url('produits', ['nouveau' => 1]), true);
         }
         ?>

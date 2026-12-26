@@ -4,7 +4,7 @@ namespace Infiny\Physique;
 
 defined('ABSPATH') || exit;
 
-const SHOP_FIELDS = ['nom', 'contact', 'telephone', 'email', 'commission_active', 'commission_taux', 'loyer_actif', 'loyer_montant', 'loyer_debut'];
+const SHOP_FIELDS = ['nom', 'contact', 'telephone', 'email', 'commission_active', 'commission_taux', 'loyer_actif', 'loyer_montant', 'loyer_debut', 'source_url', 'source_cle'];
 
 function shop(int $id): ?array {
     global $wpdb;
@@ -41,6 +41,8 @@ function shop_state(?array $shop): array {
             $value = $value ? 'oui' : 'non';
         } elseif (in_array($field, ['commission_taux', 'loyer_montant'], true)) {
             $value = $value === '' ? '' : wc_format_decimal($value, 2, true);
+        } elseif ($field === 'source_cle') {
+            $value = $value === '' ? '' : '…' . substr($value, -4);
         } elseif ($field === 'loyer_debut') {
             $value = $value ? substr($value, 0, 7) : '';
         }
@@ -98,7 +100,7 @@ function shops_page(int $id): void {
     echo '<div class="ibp-table"><table><thead><tr><th>Boutique</th><th>Contact</th><th>Argent</th><th>Comptes</th><th>Statut</th><th>Action</th></tr></thead><tbody>';
     foreach ($list as $row) {
         $active = $row['statut'] === 'active';
-        echo '<tr><td><strong>' . esc_html($row['nom']) . '</strong></td>';
+        echo '<tr><td><strong>' . esc_html($row['nom']) . '</strong>' . (shop_source($row) ? ' <span class="ibp-pill">boutique-admin</span>' : '') . '</td>';
         echo '<td>' . esc_html(trim($row['contact'] . ' ' . $row['telephone']) ?: '—') . '</td>';
         echo '<td>' . esc_html(money_options($row)) . '</td>';
         echo '<td>' . esc_html(count(shop_accounts((int) $row['id']))) . '</td>';
@@ -142,6 +144,19 @@ function shop_form(?array $shop): void {
                 <label>Premier mois dû <input name="loyer_debut" type="month" value="<?php echo esc_attr($value('loyer_debut') ? substr($value('loyer_debut'), 0, 7) : current_datetime()->format('Y-m')); ?>"></label>
             </div>
         </fieldset>
+        <fieldset class="ibp-options">
+            <legend>Boutique en ligne boutique-admin</legend>
+            <p class="ibp-muted">Si la boutique a aussi son WordPress boutique-admin chez vous, reliez-le pour importer ses produits (nom, référence, prix, description, photo) sans les ressaisir.</p>
+            <div class="ibp-option">
+                <label class="ibp-check"><input type="checkbox" name="source_active" value="1" <?php checked($value('source_url') !== ''); ?>> Relier son boutique-admin</label>
+                <label>Adresse du site <input name="source_url" type="url" placeholder="https://boutique.infiny.mg ou http://wordpress" value="<?php echo esc_attr($value('source_url')); ?>"></label>
+                <label>Clé client (ck_…) <input name="source_cle" autocomplete="off" value="<?php echo esc_attr($value('source_cle')); ?>"></label>
+                <label>Secret client (cs_…)
+                    <input name="source_secret" type="password" autocomplete="new-password" placeholder="<?php echo esc_attr($value('source_secret') !== '' ? 'Enregistré — laisser vide pour le garder' : ''); ?>">
+                </label>
+                <small>Dans le boutique-admin de la boutique : WooCommerce › Réglages › Avancé › API REST › Ajouter une clé, avec la permission « Lecture ».</small>
+            </div>
+        </fieldset>
         <button class="ibp-button ibp-primary">Enregistrer la boutique</button>
     </form>
     <?php
@@ -182,10 +197,34 @@ add_action('admin_post_ibp_boutique', function () {
     $data['loyer_debut'] = valid_month($start) ? $start . '-01' : null;
     $data['modifie_le'] = current_time('mysql');
 
+    // Liaison boutique-admin : le secret est chiffré, et gardé tel quel si le champ reste vide.
+    $secret_changed = false;
+    if (input($_POST, 'source_active') === '1') {
+        $source = source_url_allowed(untrailingslashit(input($_POST, 'source_url')));
+        $key = input($_POST, 'source_cle');
+        $secret = input($_POST, 'source_secret');
+        $stored = $before['source_secret'] ?? '';
+        if ($source === '' || !preg_match('/^ck_[a-f0-9]{20,64}$/D', $key) || ($secret === '' && $stored === '') || ($secret !== '' && !preg_match('/^cs_[a-f0-9]{20,64}$/D', $secret))) {
+            finish($destination, 'Pour relier le boutique-admin, saisissez une adresse https (ou http://nom-du-service Docker), une clé ck_… et un secret cs_… valides.');
+        }
+        $data['source_url'] = $source;
+        $data['source_cle'] = $key;
+        $data['source_secret'] = $secret !== '' ? encrypt_secret($secret) : $stored;
+        $secret_changed = $secret !== '';
+    } else {
+        $data['source_url'] = '';
+        $data['source_cle'] = '';
+        $data['source_secret'] = '';
+        $secret_changed = ($before['source_secret'] ?? '') !== '';
+    }
+
     global $wpdb;
     if ($id) {
         $saved = $wpdb->update(table('boutiques'), $data, ['id' => $id]) !== false;
         $changes = diff(shop_state($before), shop_state($data));
+        if ($secret_changed) {
+            $changes['source_secret'] = $data['source_secret'] === '' ? 'retiré' : 'modifié';
+        }
         if ($saved && $changes) {
             journal('boutique_modifiee', $changes, $id, 'boutique', $id);
         }

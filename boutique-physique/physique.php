@@ -4,7 +4,7 @@ namespace Infiny\Physique;
 
 defined('ABSPATH') || exit;
 
-const SCHEMA = '1';
+const SCHEMA = '2';
 const ROLE = 'ibp_boutique';
 const USER_SHOP = 'ibp_boutique_id';
 const USER_CURRENT = 'ibp_boutique_courante';
@@ -23,6 +23,7 @@ const PAYMENTS = [
 require_once __DIR__ . '/journal.php';
 require_once __DIR__ . '/boutiques.php';
 require_once __DIR__ . '/produits.php';
+require_once __DIR__ . '/import.php';
 require_once __DIR__ . '/ventes.php';
 require_once __DIR__ . '/argent.php';
 require_once __DIR__ . '/accueil.php';
@@ -51,6 +52,9 @@ add_action('init', function () {
   loyer_actif tinyint(1) NOT NULL DEFAULT 0,
   loyer_montant decimal(19,4) NOT NULL DEFAULT 0,
   loyer_debut date DEFAULT NULL,
+  source_url varchar(255) NOT NULL DEFAULT '',
+  source_cle varchar(120) NOT NULL DEFAULT '',
+  source_secret text NOT NULL,
   statut varchar(20) NOT NULL DEFAULT 'active',
   cree_le datetime NOT NULL,
   modifie_le datetime NOT NULL,
@@ -182,7 +186,10 @@ function month_label(string $month): string {
     return wp_date('F Y', (new \DateTimeImmutable($month . '-15', wp_timezone()))->getTimestamp());
 }
 
-function finish(string $destination, string $error = ''): void {
+function finish(string $destination, string $error = '', string $success = ''): void {
+    if ($success !== '') {
+        set_transient('ibp_info_' . get_current_user_id(), $success, MINUTE_IN_SECONDS);
+    }
     if ($error !== '') {
         set_transient('ibp_erreur_' . get_current_user_id(), $error, MINUTE_IN_SECONDS);
     } else {
@@ -334,8 +341,12 @@ function render(string $tab): void {
         delete_transient($error_key);
         echo '<div class="ibp-notice ibp-notice-error" role="alert">' . esc_html($error) . '</div>';
     }
-    if (input($_GET, 'enregistre') === '1') {
-        echo '<div class="ibp-notice ibp-notice-ok" role="status">Modifications enregistrées.</div>';
+    $info = get_transient('ibp_info_' . get_current_user_id());
+    if ($info) {
+        delete_transient('ibp_info_' . get_current_user_id());
+    }
+    if ($info || input($_GET, 'enregistre') === '1') {
+        echo '<div class="ibp-notice ibp-notice-ok" role="status">' . esc_html($info ?: 'Modifications enregistrées.') . '</div>';
     }
 
     $id = absint(input($_GET, 'id'));

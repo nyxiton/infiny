@@ -27,6 +27,7 @@ const ACTIONS = [
     'paiement_boutique' => 'Paiement reçu de la boutique',
     'mouvement_supprime' => 'Mouvement d’argent supprimé',
     'journal_exporte' => 'Journal exporté',
+    'import_boutique_admin' => 'Import depuis boutique-admin',
     'hors_interface_produit' => 'Produit modifié hors interface',
     'hors_interface_stock' => 'Stock modifié hors interface',
     'hors_interface_vente' => 'Statut de vente modifié hors interface',
@@ -65,6 +66,15 @@ const FIELD_LABELS = [
     'produit' => 'Produit',
     'type' => 'Type',
     'filtres' => 'Filtres',
+    'source_url' => 'Adresse boutique-admin',
+    'source_cle' => 'Clé API',
+    'source_secret' => 'Secret API',
+    'source' => 'Source',
+    'crees' => 'Créés',
+    'mis_a_jour' => 'Mis à jour',
+    'inchanges' => 'Inchangés',
+    'echecs' => 'Échecs',
+    'stock_mode' => 'Stock',
 ];
 
 /** Interrupteur : vrai pendant une action de l'interface, pour ne pas journaliser deux fois ses effets WooCommerce. */

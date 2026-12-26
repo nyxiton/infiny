@@ -115,3 +115,24 @@ La page d'accueil du site ouvre directement la gestion (`/?physique=1`).
   annulations avec motif, mouvements d'argent, suppressions avec motif) est enregistrée avec la date,
   l'utilisateur et l'adresse IP. Les changements faits directement dans WooCommerce sont aussi notés
   (« hors interface »). Le journal ne se modifie pas ; l'admin peut l'exporter en CSV.
+
+### Importer les produits d'un boutique-admin
+
+Quand une boutique du local a aussi son WordPress boutique-admin hébergé ici, ses produits
+peuvent être importés au lieu d'être ressaisis :
+
+1. Dans le boutique-admin de la boutique : WooCommerce › Réglages › Avancé › API REST ›
+   Ajouter une clé, permission **Lecture**. Noter la clé `ck_…` et le secret `cs_…`.
+2. Dans la gestion du local : Boutiques › la boutique › « Relier son boutique-admin ».
+   Adresse : `https://…` du site, ou directement le service Docker du même serveur
+   (`http://wordpress`, `http://wordpress-copy`), ce qui évite de passer par Internet.
+   Le secret est chiffré en base et n'est jamais réaffiché.
+3. Produits et stock › « Importer depuis boutique-admin » : l'aperçu indique pour chaque
+   produit s'il est nouveau, à mettre à jour (avec les champs concernés) ou déjà à jour.
+   Choisir le stock : garder celui du local (0 pour un nouveau produit) ou reprendre celui
+   de la boutique en ligne.
+
+Sont importés : nom, référence, prix, description courte et photo principale (produits simples
+uniquement). Un produit importé reste lié à son original : un nouvel import le met à jour sans
+le dupliquer. Chaque produit créé ou modifié, et chaque import, est inscrit au journal.
+Rien n'est jamais écrit dans le boutique-admin.
